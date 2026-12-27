@@ -25,7 +25,31 @@ const R = {
   const product=(a,b)=>{if(a.length+b.length>14)throw Error('Polynomial degree is too large.');const c=Array(a.length+b.length-1).fill(0);a.forEach((v,j)=>b.forEach((w,k)=>c[j+k]+=v*w));return c};
   const polynomial=n=>{const[o,a,b]=n;if(o==='n')return[a];if(o==='x')return[0,1];if(o==='neg')return polynomial(a).map(x=>-x);if(!['+','-','*','/','^'].includes(o))return null;const A=polynomial(a),B=polynomial(b);if(!A||!B)return null;if(o==='+')return combine(A,B,1);if(o==='-')return combine(A,B,-1);if(o==='*')return product(A,B);if(o==='/')return B.length===1&&B[0]!==0?A.map(x=>x/B[0]):null;if(B.length!==1||!Number.isInteger(B[0])||B[0]<0||B[0]>10)return null;let c=[1];for(let j=0;j<B[0];j++)c=product(c,A);return c};
   let coefficients;try{coefficients=polynomial(ast)}catch{coefficients=null}if(coefficients)while(coefficients.length>1&&coefficients.at(-1)===0)coefficients.pop();
+  // Isolate roots between critical points. A repeated root need not change sign.
+  function realZeros(coeff,lo,hi){
+   const c=coeff.slice();
+   while(c.length>1&&c.at(-1)===0)c.pop();
+   if(!c.every(Number.isFinite))return [lo];
+   if(c.length===1)return c[0]===0?[lo]:[];
+   const critical=realZeros(c.slice(1).map((v,i)=>v*(i+1)),lo,hi);
+   const xs=[lo,...critical,hi],roots=[];
+   const at=x=>c.reduceRight((y,v)=>y*x+v,0);
+   const tiny=x=>Math.abs(at(x))<=64*Number.EPSILON*c.reduceRight((y,v)=>y*Math.abs(x)+Math.abs(v),0);
+   for(let i=0;i<xs.length;i++){
+    let l=xs[i],r=xs[i+1];
+    if(tiny(l)){roots.push(l);continue}
+    if(r===undefined||tiny(r)||Math.sign(at(l))===Math.sign(at(r)))continue;
+    for(let j=0;j<70;j++){
+     const m=(l+r)/2;
+     if(Math.sign(at(m))===Math.sign(at(l)))l=m;else r=m;
+    }
+    roots.push((l+r)/2);
+   }
+   return roots;
+  }
+  let pole;
   function crossesPole(lo,hi){
+   pole=undefined;
    // A denominator can change sign between two finite grid heights. Inspect its
    // factors too so repeated linear factors and negative powers are covered.
    const crosses=(arg,offset=0,period=0)=>{
@@ -42,6 +66,13 @@ const R = {
     return false;
    };
    const zero=n=>{
+    let c;
+    try{c=polynomial(n)}catch{} // Non-polynomial or above the supported degree.
+    if(c){
+     const roots=realZeros(c,lo,hi);
+     if(roots.length)pole=roots[0];
+     return roots.length>0;
+    }
     const [op,a,b]=n;
     if(op==='*')return zero(a)||zero(b);
     if(op==='neg'||op==='abs'||op==='sqrt')return zero(a);
@@ -59,7 +90,7 @@ const R = {
    };
    return visit(ast);
   }
-  return {ast,f:x=>evaluate(ast,x),evaluate,coefficients,source,crossesPole};
+  return {ast,f:x=>evaluate(ast,x),evaluate,coefficients,source,crossesPole,get pole(){return pole}};
  },
  clip(poly,a,b,c){const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],u=a*p[0]+b*p[1]-c,v=a*q[0]+b*q[1]-c;if(u<=1e-10)out.push(p);if((u<0&&v>0)||(u>0&&v<0)){const t=u/(u-v);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}return out},
  matrixMultiply(A,B){return A.map(row=>B[0].map((_,j)=>row.reduce((sum,v,k)=>sum+v*B[k][j],0)))},
@@ -430,7 +461,7 @@ labs.calculus.setup=function(){
 // Retain the established strip geometry; provide a parsed custom function and integral notation.
 const integrationSetup=labs.integration.setup;labs.integration.setup=function(){
  integrationSetup();$('intFamily').insertAdjacentHTML('beforeend','<option value="custom">Own function</option>');$('intFamily').parentElement.insertAdjacentHTML('afterend',field('integrand','Function f(x)','x²')+'<div id="functionHelp" class="muted wide">Use x, superscript powers (², ³), brackets, sin, cos, tan, exp, ln, sqrt or abs. Trigonometric functions use radians.</div>');const originals={quadratic:'x²',cubic:'x³ − 3x',sine:'sin(x)',linear:'2x + 1'};$('intFamily').onchange=()=>{if(originals[$('intFamily').value])$('integrand').value=originals[$('intFamily').value];run()};$('integrand').oninput=()=>{$('intFamily').value='custom'};
- update=()=>{const P=R.parse($('integrand').value),f=P.f,a=value('lower'),b=value('upper'),w=value('stripWidth'),method=$('method').value,strips=E.strips(f,a,b,w,method),ys=Array.from({length:1001},(_,i)=>f(a+(b-a)*i/1000));if(P.crossesPole(a,b)||ys.some(y=>!Number.isFinite(y)||Math.abs(y)>1e10)||strips.some(v=>!Number.isFinite(v.area)))throw Error('Choose an interval where the function is finite and continuous.');const lo=Math.min(0,...ys),hi=Math.max(0,...ys),pad=Math.max(.25,(hi-lo)*.12),g=chart(a,b,lo-pad,hi+pad,'x','f(x)');$('selectedStrip').max=strips.length;$('selectedStrip').value=Math.max(1,Math.min(strips.length,Number($('selectedStrip').value)||1));const selected=value('selectedStrip')-1;let s=g.s;
+ update=()=>{const P=R.parse($('integrand').value),f=P.f,a=value('lower'),b=value('upper'),w=value('stripWidth'),method=$('method').value,strips=E.strips(f,a,b,w,method),ys=Array.from({length:1001},(_,i)=>f(a+(b-a)*i/1000));if(P.crossesPole(a,b)||ys.some(y=>!Number.isFinite(y)||Math.abs(y)>1e10)||strips.some(v=>!Number.isFinite(v.area)))throw Error('Choose an interval where the function is finite and continuous.'+(Number.isFinite(P.pole)?' Check the denominator near x ≈ '+Number(P.pole.toPrecision(9))+'.':''));const lo=Math.min(0,...ys),hi=Math.max(0,...ys),pad=Math.max(.25,(hi-lo)*.12),g=chart(a,b,lo-pad,hi+pad,'x','f(x)');$('selectedStrip').max=strips.length;$('selectedStrip').value=Math.max(1,Math.min(strips.length,Number($('selectedStrip').value)||1));const selected=value('selectedStrip')-1;let s=g.s;
  strips.forEach((v,i)=>{const{l,r,yl,yr}=v,col=i===selected?C.gold:i%2?C.blue:C.teal,polygon=coords=>`<polygon data-strip="${i}" points="${coords.map(([x,y])=>[g.X(x),g.Y(y)].join(',')).join(' ')}" fill="${col}" fill-opacity=".24" stroke="${col}" stroke-width="${i===selected?3:1.5}"/>`;if(yl*yr<0){const z=l+(r-l)*-yl/(yr-yl);s+=polygon([[l,0],[l,yl],[z,0]])+polygon([[z,0],[r,yr],[r,0]])}else s+=polygon([[l,0],[l,yl],[r,yr],[r,0]]);s+=`<path data-strip="${i}" d="M${g.X(l)} ${g.Y(yl)}L${g.X(r)} ${g.Y(yr)}" stroke="${col}" stroke-width="3"/>`});if($('showCurve').checked)s+=curve(g,f);svg(s,'Signed rectangle or trapezium approximation');const total=strips.reduce((t,v)=>t+v.area,0),p=P.coefficients,reference=p?p.reduce((sum,c,i)=>sum+c*(b**(i+1)-a**(i+1))/(i+1),0):E.integrate(f,a,b,4000,'trap'),v=strips[selected];
  $('formula').innerHTML=mathDisplay(`<msubsup><mo>∫</mo><mn>${a}</mn><mn>${b}</mn></msubsup>`+mathText('('+P.source+')')+'<mi>dx</mi>'+mathText(revealed()?' ≈ '+fmt(total,6):''));const label=$('showExact')?.closest('label');if(label)label.lastChild.textContent=' Compare with integral';
  results([['Strips',strips.length],['Approximation',fmt(total,6)],...($('showExact').checked?[['Integral '+(p?'(exact)':'(numerical reference)'),fmt(reference,6)],['Difference',fmt(total-reference,6)]]:[])]);table(['Strip','Left x','Right x','Width','Left height','Right height','Signed area'],strips.map((v,i)=>[i+1,v.l,v.r,v.r-v.l,v.yl,v.yr,v.area]));legend([['Function',C.purple],['Approximation',C.teal],['Selected strip',C.gold]]);$('note').innerHTML=mathDisplay(mathText('Strip '+(selected+1)+' area = ')+(method==='trap'?fraction('('+fmt(v.yl)+' + '+fmt(v.yr)+') × '+fmt(v.r-v.l),'2'):mathText(fmt(v.yl)+' × '+fmt(v.r-v.l))))+'Click a strip to inspect it. Use a continuous function on the interval; numerical references are approximations. The final strip is shortened if necessary.';

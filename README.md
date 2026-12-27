@@ -6,6 +6,20 @@ Interactive classroom tools for Years 7–12, including Essential, Applications,
 
 The site runs in a modern browser with no accounts or backend database. It uses static HTML, CSS and JavaScript, with no build step or package installation required. Search and course filters help teachers find activities; course tags indicate suggested audiences, not complete syllabus coverage.
 
+## [Lesson Studio](https://valkanyz.github.io/mr-days-maths-tools/studio/)
+
+Choose a tool to create a suggested sequence. Reorder stages, set times, choose an opening example where available and add prompts. The set number reproduces generated questions. **Save on device** keeps a local copy. **Copy lesson link** includes the lesson settings and your prompts, so omit private information.
+
+- Open **Lesson tools** inside an activity for worked examples, practice, diagnostic questions or an investigation. The teaching tasks have their own parameters. Explore and Demonstrate open the live tool.
+- Use **Curriculum** to browse suggested WA connections and check the linked syllabus documents. The suggestions include supporting skills and extension tasks.
+- Use **Worksheets** for repeatable retrieval, practice, multiple-choice sets and exit tickets. Print student sheets and worked keys separately. Manual edits require a matching edit to the answer key.
+- **Linked quadratics** synchronises the curve, table, equation forms, roots and tangent. **Classroom trial** provides an observation guide and local download.
+- In supported tools use **P** for presentation, **R** for reveal and **Z** for diagram zoom outside form fields. Pin the diagram before changing a parameter to compare the two states.
+
+## Release checks
+
+Use Node.js 22 or later, Python 3.11 or later, Playwright for Python and a Chromium browser. Set `BROWSER_CHANNEL=msedge` to use an installed Edge browser. Run `python -B tests/release.py` at the repository root before publishing. A failing check stops the command. Run it again with `SITE_URL=https://valkanyz.github.io/mr-days-maths-tools/` after Pages deploys. Browser checks omit external map assets. These checks cover representative examples and boundaries. Arbitrary functions still require a mathematical check of continuity and convergence.
+
 ## Classroom features
 
 - Topic-grouped navigation, favourites and recently used activities.

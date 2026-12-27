@@ -117,7 +117,20 @@ function gradeAnswer(raw,target){
  const tolerance=.0005;
  return Math.abs(expected-actual)<=tolerance+Number.EPSILON*Math.abs(expected)*4;
 }
-function retryHint(){
+function retryHint(raw){
+ const ratio=answerRatio(raw);
+ const value=ratio?Number(ratio[0])/Number(ratio[1]):NaN;
+ if(current==='percentages'){
+  const a=Number(by('fAmount').value),p=Number(by('fPercent').value);
+  const part=a*p/100;
+  if(value===p)return 'That is the percentage. What quantity represents the whole, or 100%?';
+  if(value===a*p)return 'Percent means per hundred. Divide the product by 100.';
+  if(by('fMode').value==='part'&&value===a-part)return 'That is the amount remaining. Which part was removed?';
+  if(value===part)return 'That is the size of the change. Apply it to the starting amount.';
+  if(part&&Math.abs(value-part/100)<1e-9)return 'Check the decimal point. Estimate the size of the part before you divide again.';
+ }
+ if(current==='powers'&&value===Number(by('fBase').value)*2&&by('fMode').value==='square')return 'Doubling and squaring differ. Multiply the base by itself.';
+ if(current==='patterns'&&by('fMode').value==='machine'&&value===Number(by('machineInput').value))return 'That is the input. Apply the operations to find the output.';
  switch(current){
  case 'patterns':return by('fMode').value==='machine'?'Substitute the input for x. Follow the brackets and powers before multiplying or adding.':'Multiply the term number by the number of new tiles, then add the fixed tiles.';
  case 'decimals':return by('fMode').value==='place'?'Check the digit just to the right of the rounding place. Round up for 5 or more.':'Check the operation and the place value of each digit.';
@@ -130,7 +143,7 @@ function retryHint(){
 }
 function checkUI(target){let box=by('uxCheck');if(!challenge||!target){box?.remove();return}const signature=JSON.stringify([current,inputs().filter(p=>p[0]!=='reveal'),target]);if(!box){box=make('form',`<label for="uxAnswer"></label><input id="uxAnswer" autocomplete="off"><button type="submit">Check answer</button><span role="status" id="uxFeedback"></span>`,'ux-check');box.id='uxCheck';q('.stage').insertBefore(box,by('results'));box.onsubmit=e=>{e.preventDefault();const t=challengeTarget();if(!t)return;const raw=by('uxAnswer').value.trim().replace('−','-'),ok=gradeAnswer(raw,t);
  if(ok===null){by('uxFeedback').textContent='Enter a number or a fraction with a non-zero denominator.';return}
- if(ok){by('uxFeedback').textContent='Correct! You can reveal the working to check your method.';if(!solvedKeys.has(challengeKey)){solvedKeys.add(challengeKey);celebrate()} }else{by('uxFeedback').textContent='Not quite. '+retryHint();if(!reduced())box.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:180})}}}
+ if(ok){by('uxFeedback').textContent='Correct! You can reveal the working to check your method.';if(!solvedKeys.has(challengeKey)){solvedKeys.add(challengeKey);celebrate()} }else{by('uxFeedback').textContent='Not quite. '+retryHint(raw);if(!reduced())box.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:180})}}}
  if(challengeKey!==signature){challengeKey=signature;by('uxAnswer').value='';by('uxFeedback').textContent=''}box.querySelector('label').textContent=target[0];by('uxAnswer').placeholder=target[2]==='time'?'HH:MM':'Number or fraction';by('uxAnswer').setAttribute('aria-describedby','uxFeedback');}
 function groupControls(){if(!shared)return;for(const range of qa('#controls input[type=range]')){if(range.dataset.uxReady)continue;range.dataset.uxReady='1';range.parentElement.classList.add('ux-range-wrap');const field=make('input','','ux-range-value');field.type='number';field.min=range.min;field.max=range.max;field.step=range.step;field.value=range.value;field.dataset.for=range.id;field.setAttribute('aria-label',(q(`label[for="${range.id}"]`)?.textContent||range.id)+' — exact value');range.parentElement.append(field);field.oninput=()=>{if(!field.value||!field.validity.valid)return;range.value=field.value;range.dispatchEvent(new Event('input',{bubbles:true}))}}
  if(current==='functions'&&!by('controls').dataset.familyControls&&!by('uxFunctionGroups')){by('controls').dataset.grouped='functions';const grouping=[['Transformations',['a','b','h','k'],true],['Graph view',['range','yrange'],false],['Calculus',['at','tangent','integral','lo','hi'],false]];for(const [name,ids,open]of grouping){const d=make('details',`<summary>${name}</summary><div></div>`,'ux-group');d.open=open;d.id=name==='Transformations'?'uxFunctionGroups':'uxGroup'+name.replace(' ','');for(const id of ids){const el=by(id);if(!el)continue;const wrap=el.closest('label.check')||el.parentElement;if(wrap.parentElement?.classList.contains('pair')){d.lastChild.append(wrap.parentElement)}else d.lastChild.append(wrap)}by('controls').append(d)}const label=make('label','<input type="checkbox" id="uxForm"> Show transformation form','check');by('uxFunctionGroups').lastChild.append(label);by('uxForm').onchange=()=>run()}
@@ -202,14 +215,14 @@ function homeUI(){document.body.classList.add('ux-home');const filters=q('.filte
  percentages:'percent discount increase decrease change', ratios:'proportion unit pricing speed distance time',
  numberline:'integer negative positive subtraction addition', decimals:'rounding multiplying ordering place value',
  powers:'indices exponent square cube radical surd',finance:'compound simple interest loan repayment deposit depreciation investment growth annuity arithmetic geometric recurrence',
- functions:'gradient slope quadratic parabola vertex cubic graph derivative differentiation integration calculus intercept logarithm exponential reciprocal sine cosine tangent inverse domain',
+ functions:'gradient slope quadratic equation parabola vertex cubic graph derivative differentiation integration calculus intercept logarithm exponential reciprocal sine cosine tangent inverse domain',
  'equation-balance':'linear equation solve unknown variable',patterns:'input output function rules sequences substitution',
  tiles:'factorise factorisation expand brackets completing square quadratic',inequalities:'regions linear constraints graph',
  binomial:'pascal triangle coefficients theorem',calculus:'differentiation derivative limit gradient tangent secant',
  integration:'integral area trapezoidal midpoint approximation',area:'rectangle triangle composite perimeter circle trapezium parallelogram',
- angles:'transversal polygon interior exterior corresponding alternate',measurement:'similarity enlargement scale factor',
- nets:'surface area volume prism cylinder pyramid',pythagoras:'pythagorean theorem hypotenuse right triangle',
- trigonometry:'sohcahtoa sine cosine tangent sin cos tan radians degrees unit circle',transformations:'cartesian reflection rotation translation dilation enlargement',
+ angles:'parallel lines transversal polygon interior exterior corresponding alternate',measurement:'similarity enlargement scale factor',
+ nets:'surface area volume prism cylinder pyramid',pythagoras:'pythagorean theorem hypotenuse right angle triangle',
+ trigonometry:'right angle triangle sohcahtoa sine cosine tangent sin cos tan radians degrees unit circle',transformations:'cartesian reflection rotation translation dilation enlargement',
  bearings:'compass north navigation',timezones:'clock daylight saving utc international time',
  circles:'tangent cyclic quadrilateral chord circumference inscribed',capacity:'litres millilitres conversion volume',
  journeys:'train travel elapsed time transport schedule', 'geometry-maker':'drawing test worksheet angle diagram',
@@ -251,6 +264,6 @@ function homeUI(){document.body.classList.add('ux-home');const filters=q('.filte
  .ux-home .ux-topic-toggle[aria-expanded=false]+.ux-topic-filters{display:none}
  .ux-home .category{margin-top:16px}
  }`));
- function filterHome(){const search=searchWords(by('search').value),level=course.value;let total=0;for(const section of qa('main>section')){const topic=section.querySelector('h2').textContent;let count=0;for(const card of section.querySelectorAll('.card')){const text=card.textContent.toLowerCase(),courses=card.dataset.course.split(' '),junior=courses.includes('junior'),foundation=text.includes('foundations'),years=card.querySelector('.meta').textContent.match(/(\d+)[–-](\d+)/),match=level==='all'||level==='lower'&&years&&+years[1]<=8&&+years[2]>=7||level==='upper'&&years&&+years[1]<=10&&+years[2]>=9||courses.includes(level),u=new URL(card.href),key=u.pathname+u.hash,show=(selected==='All topics'||selected===topic)&&match&&search.every(word=>index.get(card).some(term=>term.startsWith(word)))&&(!favouritesOnly||read('favourites',[]).includes(key));card.hidden=!show;card.parentElement.hidden=!show;if(show)count++}section.hidden=!count;section.querySelector('.count').textContent=count+' '+(count===1?'tool':'tools');total+=count}by('empty').hidden=total>0}
+ function filterHome(){const search=searchWords(by('search').value.replace(/factoris(?:e|ing|ation)|factoriz(?:e|ing|ation)/gi,'factorise').replace(/solving/gi,'solve').replace(/angled/gi,'angle')).filter(w=>!['in','of','the','and','a','an','to','with'].includes(w)),level=course.value;let total=0;for(const section of qa('main>section')){const topic=section.querySelector('h2').textContent;let count=0;for(const card of section.querySelectorAll('.card')){const text=card.textContent.toLowerCase(),courses=card.dataset.course.split(' '),junior=courses.includes('junior'),foundation=text.includes('foundations'),years=card.querySelector('.meta').textContent.match(/(\d+)[–-](\d+)/),match=level==='all'||level==='lower'&&years&&+years[1]<=8&&+years[2]>=7||level==='upper'&&years&&+years[1]<=10&&+years[2]>=9||courses.includes(level),u=new URL(card.href),key=u.pathname+u.hash,show=(selected==='All topics'||selected===topic)&&match&&search.every(word=>index.get(card).some(term=>term.startsWith(word)))&&(!favouritesOnly||read('favourites',[]).includes(key));card.hidden=!show;card.parentElement.hidden=!show;if(show)count++}section.hidden=!count;section.querySelector('.count').textContent=count+' '+(count===1?'tool':'tools');total+=count}by('empty').hidden=total>0}
  by('search').oninput=filterHome;course.onchange=filterHome;filterHome();}
 })();

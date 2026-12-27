@@ -11,3 +11,15 @@ let seed=42;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/2**32
 for(let n=2;n<=6;n++)for(let t=0;t<20;t++){const A=Array.from({length:n},()=>Array.from({length:n},()=>Math.floor(rand()*30)-10));for(const max of [false,true]){const H=R.hungarian(A,max);close(H.total,brute(A,max));assert.equal(new Set(H.assignment).size,n)}}
 const edges=[['S','A',3],['S','B',2],['A','B',1],['A','T',2],['B','T',3]],F=R.maxFlow(edges,'S','T');close(F.total,5);close(edges.reduce((s,[a,b,c])=>s+(F.cut.includes(a)&&!F.cut.includes(b)?c:0),0),F.total);
 console.log('Refinements: parser, polynomial expansion, half-plane clipping, communication powers, 200 optimal assignments and flow/min-cut checks passed.');
+// Compare factored and expanded denominators, including double roots between grid points.
+for(let a=2;a<=20;a++)for(let b=1;b<a;b++){
+ const x=b/a;
+ for(const expr of ['1/('+a+'x-'+b+')^2','1/('+a*a+'x^2-'+2*a*b+'x+'+b*b+')']){
+  const f=R.parse(expr);
+  assert.equal(f.crossesPole(0,2),true,expr);
+  close(f.pole,x);
+  assert.equal(f.crossesPole(1,2),false,expr);
+ }
+}
+for(const expr of ['1/(9x^2-6x+1.001)','1/(1+x^4)','1/(x^2+1)'])assert.equal(R.parse(expr).crossesPole(0,2),false);
+console.log('PASS: 380 repeated-root forms, excluded intervals and positive denominators.');

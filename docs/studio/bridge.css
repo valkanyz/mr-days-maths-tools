@@ -1,0 +1,572 @@
+/* Shared classroom surfaces. The activity retains ownership of its own graphics. */
+.st-link,
+.ux-toolbar .st-link,
+.st-shelf button,
+.st-shelf a,
+.st-panel button,
+.st-panel a,
+.st-panel select,
+.st-panel input,
+.st-filter,
+.st-board button,
+.st-panel summary {
+  font:
+    650 14px/1.35 system-ui,
+    sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  background: #fff;
+  color: #35204f;
+  border: 1px solid #cebfdb;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+.st-link,
+.ux-toolbar .st-link,
+.st-panel .st-primary,
+.st-board .st-primary {
+  background: #14695f;
+  color: white;
+  border-color: #359e91;
+}
+.st-link:hover,
+.st-panel button:hover,
+.st-shelf a:hover,
+.st-shelf button:hover,
+.st-board button:hover {
+  box-shadow: 0 0 0 3px #9cd7cf;
+}
+:where(.st-panel, .st-shelf, .st-board, .ux-toolbar) :focus-visible,
+.st-link:focus-visible {
+  outline: 3px solid #db8c17;
+  outline-offset: 3px;
+}
+.st-panel,
+.st-board {
+  box-sizing: border-box;
+  color: #271d3a;
+  background: #fbfaff;
+  font:
+    16px/1.48 system-ui,
+    sans-serif;
+  max-width: calc(100vw - 24px);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  margin: auto;
+  padding: 20px;
+  width: 580px;
+  box-shadow: 0 16px 75px #180d3638;
+  text-align: left;
+}
+.st-panel::backdrop,
+.st-board::backdrop {
+  background: #160b2f99;
+}
+.st-panel h2,
+.st-board h2 {
+  font:
+    750 22px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: -0.5px;
+  color: #301f46;
+  margin: 5px 0 16px;
+}
+.st-panel p,
+.st-board p {
+  color: #544569;
+  font: 15px/1.5 system-ui;
+  margin: 10px 0;
+}
+.st-panel > * {
+  max-width: 100%;
+}
+.st-panel label {
+  display: block;
+  color: #443553;
+  font: 600 14px system-ui;
+  margin: 8px 0;
+}
+.st-panel .st-actions,
+.st-board .st-actions,
+.st-shelf {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.st-board {
+  width: 1450px;
+}
+.st-board .st-actions {
+  position: sticky;
+  top: -20px;
+  z-index: 4;
+  background: #fbfaff;
+  padding: 8px 0;
+}
+.st-board article {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #d9cfe7;
+  background: white;
+  border-radius: 12px;
+  padding: 10px;
+}
+.st-board section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+}
+.st-board .st-pan {
+  overflow: auto;
+  max-height: 64dvh;
+  touch-action: pan-x pan-y pinch-zoom;
+  cursor: grab;
+}
+.st-board .st-pan svg {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  display: block;
+}
+.st-board canvas,
+.st-board img {
+  max-width: 100%;
+}
+.st-panel button[aria-pressed='true'] {
+  background: #41225f;
+  color: white;
+}
+.st-panel .st-close {
+  float: right;
+}
+.st-shelf {
+  padding: 5px 14px;
+  justify-content: center;
+  background: #2c1745;
+  margin: 0;
+  position: relative;
+  z-index: 10;
+}
+.st-shelf a {
+  background: #155f58;
+  color: white;
+}
+.st-shelf:empty {
+  display: none;
+}
+.st-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0 6px;
+}
+.ux-home .st-strip h1 {
+  margin: 0;
+  font-size: clamp(24px, 3.8vw, 38px);
+  line-height: 1.2;
+}
+.ux-home .st-strip + p {
+  margin: 5px 0 12px;
+}
+.st-strip nav {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.st-strip .st-link:not(:first-child) {
+  background: #45295e;
+  border-color: #947faf;
+}
+.ux-home .card .st-preview {
+  float: right;
+  width: 76px;
+  height: 54px;
+  margin: 0 0 4px 10px;
+  display: block;
+  opacity: 1;
+}
+.ux-home .card:hover {
+  box-shadow: 0 7px 18px #1a0f36aa;
+  transform: translateY(-2px);
+}
+.ux-home .card p,
+.ux-home .card .meta {
+  color: #604775;
+}
+.ux-home .card .meta {
+  font-size: 12px;
+}
+.ux-home .card .icon {
+  display: none;
+}
+.ux-home .card .open {
+  background: #12685d;
+}
+.ux-home .st-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: white;
+  margin: 10px 0 20px;
+}
+.st-shortcut:empty {
+  display: none;
+}
+.st-shortcut a {
+  font-size: 15px;
+}
+.ux-home .filters {
+  z-index: 12;
+}
+.stage-error {
+  font: 600 17px/1.45 system-ui;
+  margin: 20px;
+  padding: 18px;
+  border-left: 5px solid #b84130;
+  background: #fff2eb;
+  color: #80231d;
+}
+.ux-toolbar {
+  gap: 6px;
+  padding: 9px 14px;
+}
+.ux-toolbar select {
+  min-width: 0;
+  max-width: 218px;
+}
+.ux-toolbar button,
+.ux-toolbar select,
+.ux-toolbar summary {
+  font-size: 14px;
+}
+#stInk {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  background: white;
+  color: #302444;
+  border-radius: 12px;
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  box-shadow: 0 4px 25px #200c4540;
+  max-width: 95vw;
+  width: max-content;
+}
+#stInk button {
+  min-width: 38px;
+  padding: 6px;
+  border-radius: 9px;
+}
+#stInk button[aria-pressed='true'] {
+  outline: 3px solid #51486c;
+}
+#stInk[hidden],
+.st-panel [hidden],
+.st-board [hidden] {
+  display: none !important;
+}
+.ux-present .ux-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 3px 15px #13092330;
+}
+.ux-present .ux-toolbar #uxActivity,
+.ux-present .ux-toolbar #uxMode,
+.ux-present .ux-toolbar > a:first-child,
+.ux-present .ux-toolbar #uxSettings {
+  display: none;
+}
+.ux-present .stage .stat small,
+.ux-present .legend {
+  font-size: 17px;
+  color: #35204f;
+}
+.ux-present .stage .stat strong {
+  font-size: clamp(19px, 2.2vw, 34px);
+}
+.ux-present .stage .formula {
+  font-size: clamp(26px, 3vw, 46px);
+}
+.ux-present #viz svg .axis-tick,
+.ux-present #viz svg .axis-title {
+  font-weight: 650;
+  fill: #3c2757;
+}
+body.st-contrast {
+  background: #0e0b1a !important;
+}
+body.st-contrast :is(.stage, .config, .stat, .note, .legend, .lab, .ux-toolbar, .panel, .card, aside) {
+  color: #161026 !important;
+  background: white !important;
+  border-color: #160a31 !important;
+}
+body.st-contrast
+  :is(.stage, .config, .stat, .legend, .note, .panel, .ux-toolbar, aside)
+  :is(small, a, label, p, span, strong, h2) {
+  color: #211637 !important;
+}
+body.st-contrast .ux-toolbar .st-link {
+  color: #fff !important;
+}
+body.st-contrast :is(#viz, #canvas, #board, .st-pan) svg {
+  filter: contrast(1.35);
+}
+body.st-contrast
+  :is(#viz, #canvas, #board, .st-pan)
+  text:not([fill='white']):not([fill='#fff']):not([fill='#ffffff']) {
+  fill: #1a1027;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+body.st-contrast :focus-visible {
+  outline: 4px solid #006ec5 !important;
+  outline-offset: 2px;
+}
+.st-scroll {
+  overflow: auto !important;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.st-scroll > svg {
+  min-width: var(--st-width, 700px);
+  height: auto !important;
+  max-height: none !important;
+}
+.st-float {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 112;
+  box-shadow: 0 4px 24px #3213543a;
+}
+body.st-embedded .st-link,
+body.st-embedded .st-shelf {
+  display: none;
+}
+@media (max-width: 800px) {
+  .ux-home main {
+    padding-top: 2px;
+  }
+  .st-strip {
+    margin-top: 8px;
+  }
+  .st-strip nav {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .st-strip .st-link {
+    font-size: 13px;
+    padding: 6px 9px;
+    flex: 1;
+    white-space: nowrap;
+    min-height: 38px;
+  }
+  .ux-home .st-strip + p {
+    display: none;
+  }
+  .ux-home .filters {
+    margin: 6px 0;
+    padding: 6px 0;
+  }
+  .ux-home .card .st-preview {
+    width: 62px;
+  }
+  .st-board section {
+    display: block;
+  }
+  .st-board article {
+    margin: 8px 0;
+  }
+  .st-board,
+  .st-panel {
+    padding: 14px;
+  }
+  .ux-toolbar {
+    position: static;
+    gap: 6px;
+    padding: 8px;
+  }
+  .ux-toolbar select {
+    max-width: 100%;
+  }
+  .ux-toolbar button,
+  .ux-toolbar .st-link,
+  .ux-toolbar select,
+  .ux-toolbar summary {
+    font-size: 13px;
+    min-height: 42px;
+    padding: 7px 9px;
+  }
+  .ux-toolbar .ux-menu {
+    position: fixed;
+    top: 12%;
+    right: 12px;
+    max-height: 76dvh;
+    max-width: 90vw;
+  }
+  body.ux-shared:not(.ux-no-settings):not(.ux-present) aside:has(#controls) {
+    position: fixed !important;
+    inset: auto 0 0 0;
+    max-height: 56dvh;
+    width: 100% !important;
+    overflow: auto !important;
+    z-index: 75;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -7px 30px #25133a40;
+    padding-bottom: 30px;
+  }
+  body.st-has-sheet {
+    padding-bottom: 56dvh;
+  }
+  #stSheet {
+    position: sticky;
+    top: 0;
+    z-index: 11;
+    margin-bottom: 12px;
+    width: 100%;
+    background: #312048;
+    color: white;
+    border-radius: 10px;
+  }
+}
+@media (min-width: 801px) {
+  #stSheet {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-board *,
+  .ux-home .card {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media print {
+  .st-link,
+  .st-shelf,
+  #stInk,
+  #stSheet,
+  .st-float {
+    display: none !important;
+  }
+}
+.st-link[hidden],
+.ux-toolbar[hidden],
+.ux-toolbar button[hidden],
+#stMinimise {
+  display: none !important;
+}
+body.ux-present #stMinimise:not([hidden]) {
+  display: inline-flex !important;
+}
+body.st-embedded #lessonTools {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  .ux-standalone #canvas:has(svg) {
+    overflow: auto;
+  }
+  .ux-standalone #canvas svg {
+    min-width: 570px;
+  }
+  .st-board section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-strip nav a {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
+  .st-strip {
+    margin: 5px 0;
+  }
+}
+
+/* Make secondary data labels and primary actions legible against their actual backgrounds. */
+.wholecaption span,
+.rep > small,
+.coin-sides > small,
+.stat > small,
+.metrics > div > span,
+#effortLabel,
+.portrait .hint,
+footer,
+.muted:not(#description),
+#functionHelp,
+#saveStatus {
+  color: #604971 !important;
+}
+#sample100,
+#apply,
+#drop,
+#build,
+#newGame,
+#newTarget,
+#bingoDraw,
+#lockPlans,
+#paperRoll {
+  background: #b3312c !important;
+  color: white !important;
+}
+#bearingLegs > div > strong,
+[aria-label='Outputs after each machine'] > div > div {
+  color: #21564f !important;
+}
+body #viz [data-term][style*='color:#d24452'],
+body #viz [style*='color:#8f7a9f'],
+body #viz [style*='color:#287caf'],
+body #viz [style*='color:#b57618'] {
+  color: #574473 !important;
+}
+.st-pan-tip {
+  display: none;
+}
+@media (max-width: 600px) {
+  body.ux-shared .ux-toolbar #uxActivity {
+    flex: 1 1 40%;
+    min-width: 0;
+    max-width: 53%;
+  }
+  body.ux-shared .ux-toolbar #uxMode {
+    flex: 1 1 24%;
+    width: 25%;
+    min-width: 0;
+  }
+  .st-scroll + .st-pan-tip {
+    display: block;
+    color: #544268;
+    font: 600 14px/1.5 system-ui;
+    padding: 6px;
+  }
+  .ux-home .st-strip nav {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 360px) {
+  .st-strip .st-link {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+}
