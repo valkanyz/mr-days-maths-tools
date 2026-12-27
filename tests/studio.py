@@ -2,6 +2,7 @@
 
 from classroom import browser, setup, links, start, sync_playwright
 import os
+from playwright.sync_api import expect
 
 
 def visit(p, url):
@@ -14,7 +15,7 @@ def acceptance(p, base):
     p.fill("#search", "quadratic graphs")
     p.click(".st-shortcut a")
     p.wait_for_selector("#type")
-    assert p.input_value("#type") == "quadratic"
+    expect(p.locator("#type")).to_have_value("quadratic", timeout=15000)
     p.keyboard.press("p")
     p.click("#stMinimise")
     p.click(".st-float")
@@ -97,7 +98,9 @@ def studio(p, base):
     first.locator("[data-field=mode]").select_option("demo")
     first.locator("[data-field=preset]").select_option("quadratic")
     p.click("#run")
-    assert p.frame_locator("#live").locator("#type").input_value() == "quadratic"
+    expect(p.frame_locator("#live").locator("#type")).to_have_value(
+        "quadratic", timeout=15000
+    )
     visit(p, url + "browse")
     assert p.locator(".tile").count() == 56
     for code in "EAMS":

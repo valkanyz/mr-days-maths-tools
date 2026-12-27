@@ -18,7 +18,7 @@ Choose a tool to create a suggested sequence. Reorder stages, set times, choose 
 
 ## Release checks
 
-Use Node.js 22 or later, Python 3.11 or later, Playwright for Python and a Chromium browser. Set `BROWSER_CHANNEL=msedge` to use an installed Edge browser. Run `python -B tests/release.py` at the repository root before publishing. A failing check stops the command. Run it again with `SITE_URL=https://valkanyz.github.io/mr-days-maths-tools/` after Pages deploys. Browser checks omit external map assets. These checks cover representative examples and boundaries. Arbitrary functions still require a mathematical check of continuity and convergence.
+Use Node.js 22 or later, Python 3.11 or later, Playwright for Python and a Chromium browser. Set `BROWSER_CHANNEL=msedge` to use an installed Edge browser. Run `python -B tests/release.py` at the repository root before publishing. A failing check stops the command. Run it again with `SITE_URL=https://valkanyz.github.io/mr-days-maths-tools/` after Pages deploys. Local browser checks omit external map assets. Live checks use normal browser caching. These checks cover representative examples and boundaries. Arbitrary functions still require a mathematical check of continuity and convergence.
 
 ## Classroom features
 

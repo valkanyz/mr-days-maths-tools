@@ -1,8 +1,8 @@
 """End-to-end checks with independent mathematical expectations.
 
 Run from the repository root. The default target is a temporary loopback
-server. SITE_URL can instead select the published catalogue. External map
-assets are excluded. Each activity starts in an isolated browser context.
+server. SITE_URL can instead select the published catalogue. Local checks block external map assets and isolate each tool. Published
+checks reuse the browser cache and clear saved state on each new tool page.
 """
 
 import math
@@ -43,6 +43,10 @@ def setup(b, w=1366):
         viewport={"width": w, "height": 840}, has_touch=w < 600, is_mobile=w < 600
     )
     c.set_default_timeout(4000)
+    # Request interception disables the browser cache. Allow normal caching
+    # when testing Pages to avoid downloading the same assets for each tool.
+    if os.getenv("SITE_URL"):
+        return c
     c.route(
         "https://**/*",
         lambda r: (
@@ -811,11 +815,16 @@ def main():
         catalogue = links(setup(b).new_page(), base)
         assert len(catalogue) == 56
         assert not set(sys.argv[1:]) - catalogue.keys()
+        shared = setup(b) if os.getenv("SITE_URL") else None
         for k, url in catalogue.items():
             if len(sys.argv) > 1 and k not in sys.argv[1:]:
                 continue
-            c = setup(b)
+            c = shared or setup(b)
             p = c.new_page()
+            if shared:
+                p.add_init_script(
+                    "if (window === top) { localStorage.clear(); sessionStorage.clear(); }"
+                )
             errors = []
             p.on("pageerror", lambda e, errors=errors: errors.append(e.stack[:320]))
             p.on(
@@ -834,7 +843,12 @@ def main():
                 print("FAIL", k, str(e)[:200], errors[:1], flush=True)
                 traceback.print_exc(limit=2)
             finally:
-                c.close()
+                if shared:
+                    p.close()
+                else:
+                    c.close()
+        if shared:
+            shared.close()
         if len(sys.argv) == 1:
             screen_checks(b, base, catalogue)
     if failures:
