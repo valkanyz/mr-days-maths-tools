@@ -186,6 +186,18 @@ node tests/classroom-models.cjs
 
 The suites cover mathematical results and selected rendering/interaction rules; they do not replace browser checks. Check affected controls, reveal states, dragging and exports in a browser after UI changes. Use `git diff --check` before committing.
 
+### Catalogue regression checks
+
+Run `node --test tests/*.cjs` from the repository root with Node 24. For the browser tests, use Python 3.11+ with Playwright and Chromium installed.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/classroom.py
+```
+
+The suite starts a local server and checks all 56 catalogue entries, including answer marking, numerical examples, classroom controls, search and a 390-pixel mobile layout. For selected examples use `python tests/classroom.py decimals patterns`. Set `BROWSER_CHANNEL=msedge` to use an installed Edge browser. Set `SITE_URL=https://valkanyz.github.io/mr-days-maths-tools/` to check the published pages. The browser checks exclude external map services.
+
 ## Publishing
 
 Repository: `valkanyz/mr-days-maths-tools`.
